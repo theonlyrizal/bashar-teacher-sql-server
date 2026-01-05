@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String?
+  role         String
+  name         String?
+  phone        String?
+  photoURL     String?
+  firebaseUid  String?
+  isActive     Boolean? @default(true)
+  isVerified   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  tuitions     Tuition[] @relation("StudentTuitions")
+  applications TutorApplication[]
+  payments     Payment[]
+  media        Media[]
+}
+
+model Tuition {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  subject     String?
+  location    String?
+  class       String?
+  price       Float?
+  studentId   String
+  tutorId     String?
+  student     User     @relation(fields: [studentId], references: [id], name: "StudentTuitions")
+  status      String   @default("Pending")
+  createdAt   DateTime @default(now())
+  applications TutorApplication[]
+  media       Media[]
+}
+
+model TutorApplication {
+  id             String   @id @default(uuid())
+  tutorId        String
+  tuitionId      String
+  message        String?
+  expectedSalary Float?
+  status         String   @default("Pending")
+  createdAt      DateTime @default(now())
+  tutor          User     @relation(fields: [tutorId], references: [id])
+  tuition        Tuition  @relation(fields: [tuitionId], references: [id])
+}
+
+model Payment {
+  id                 String   @id @default(uuid())
+  userId             String
+  amount             Float
+  currency           String
+  provider           String
+  providerPaymentId  String?
+  status             String
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  user               User     @relation(fields: [userId], references: [id])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  fromUser  String
+  toUser    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id        String   @id @default(uuid())
+  url       String
+  key       String
+  userId    String?
+  tuitionId String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  tuition   Tuition? @relation(fields: [tuitionId], references: [id])
+}
+
+model Transaction {
+  id           String   @id @default(uuid())
+  paymentId    String
+  stripeData   Json?
+  tutorId      String
+  studentId    String
+  applicationId String
+  amount       Float
+  siteRevenue  Float
+  tutorPayment Float
+  timestamp    DateTime @default(now())
+}
