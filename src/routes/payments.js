@@ -25,8 +25,8 @@ async function createSession(req, res) {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: `Tuition: ${tuition.subject}`,
-              description: tuition.description || '',
+              name: `Tuition: ${tuition.subject || 'Session'}`,
+              ...(tuition.description ? { description: tuition.description } : {}),
             },
             unit_amount: amountCents,
           },
@@ -36,14 +36,15 @@ async function createSession(req, res) {
       mode: 'payment',
       metadata: { applicationId: applicationId, studentId: req.user.userId },
       client_reference_id: req.user.userId,
-      success_url: process.env.SUCCESS_URL || 'http://localhost:3000/payment/success',
+      success_url: `${process.env.SUCCESS_URL || 'http://localhost:3000/payment/success'}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: process.env.CANCEL_URL || 'http://localhost:3000/payment/cancel',
     });
 
     res.json({ sessionId: session.id, url: session.url });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'server error' });
+    console.error('Stripe Create Session Error:', err);
+    res.status(500).json({ error: 'server error', details: err.message });
   }
 }
 

@@ -85,7 +85,7 @@ router.get('/tuition/:tuitionId', auth, async (req, res) => {
         ...app,
         tutor: await prisma.user.findUnique({
           where: { id: app.tutorId },
-          select: { id: true, name: true, email: true },
+          select: { id: true, name: true, email: true, phone: true, photoURL: true, isVerified: true },
         }),
       }))
     );
@@ -126,7 +126,7 @@ router.get('/approved', auth, async (req, res) => {
         const student = tuition
           ? await prisma.user.findUnique({
               where: { id: tuition.studentId },
-              select: { id: true, name: true, email: true, phone: true },
+              select: { id: true, name: true, email: true, phone: true, photoURL: true },
             })
           : null;
         return {

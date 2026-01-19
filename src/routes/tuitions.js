@@ -47,7 +47,17 @@ router.get('/', async (req, res) => {
     let orderBy = { createdAt: 'desc' };
     if (sortBy) orderBy = { [sortBy]: sortOrder === 'asc' ? 'asc' : 'desc' };
     const total = await prisma.tuition.count({ where });
-    const tuitions = await prisma.tuition.findMany({ where, orderBy, skip, take: limit });
+    const tuitions = await prisma.tuition.findMany({ 
+      where, 
+      orderBy, 
+      skip, 
+      take: limit,
+      include: {
+        student: {
+          select: { id: true, name: true, photoURL: true }
+        }
+      }
+    });
     res.json({ tuitions, pagination: { total, page, pages: Math.ceil(total / limit) } });
   } catch (err) {
     console.error(err);
@@ -88,7 +98,14 @@ router.get('/my-tuitions', auth, async (req, res) => {
 router.get('/:id', async (req, res) => {
   const { id } = req.params;
   try {
-    const tuition = await prisma.tuition.findUnique({ where: { id } });
+    const tuition = await prisma.tuition.findUnique({ 
+      where: { id },
+      include: {
+        student: {
+          select: { id: true, name: true, email: true, phone: true, photoURL: true }
+        }
+      }
+    });
     if (!tuition) return res.status(404).json({ error: 'not found' });
     res.json(tuition);
   } catch (err) {
