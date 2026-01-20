@@ -14,7 +14,7 @@ router.use(auth, (req, res, next) => {
 router.get('/users', async (req, res) => {
   try {
     const users = await prisma.user.findMany({
-      select: { id: true, email: true, name: true, role: true, createdAt: true },
+      select: { id: true, email: true, name: true, role: true, phone: true, photoURL: true, isVerified: true, isActive: true, createdAt: true },
     });
     res.json(users);
   } catch (err) {

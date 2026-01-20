@@ -17,7 +17,11 @@ function signToken(user) {
 
 // Register (supports ADMIN_TOKEN)
 router.post('/register', async (req, res) => {
-  const { email, password, name, role, adminToken, phone, photoURL } = req.body;
+  const { 
+    email, password, name, role, adminToken, phone, photoURL,
+    school, class: classField, bio, address,            // Student fields
+    location, expectedSalary, about, experience, qualifications, skills // Tutor fields
+  } = req.body;
   if (!email) return res.status(400).json({ error: 'email required' });
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -36,6 +40,18 @@ router.post('/register', async (req, res) => {
       phone: phone || '',
       photoURL: photoURL || '',
       isActive: true,
+      // Optional Student Fields
+      school,
+      class: classField,
+      bio,
+      address,
+      // Optional Tutor Fields
+      location,
+      expectedSalary: expectedSalary ? parseFloat(expectedSalary) : null,
+      about,
+      experience,
+      qualifications: qualifications || [],
+      skills: skills || [],
     };
 
     const user = await prisma.user.create({

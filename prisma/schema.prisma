@@ -18,6 +18,21 @@ model User {
   firebaseUid  String?
   isActive     Boolean? @default(true)
   isVerified   Boolean  @default(false)
+  
+  // Student Profile
+  school       String?
+  class        String?
+  bio          String?
+  address      String?
+
+  // Tutor Profile
+  location       String?
+  expectedSalary Float?
+  about          String?
+  experience     String?
+  qualifications String[]
+  skills         String[]
+
   createdAt    DateTime @default(now())
   tuitions     Tuition[] @relation("StudentTuitions")
   applications TutorApplication[]

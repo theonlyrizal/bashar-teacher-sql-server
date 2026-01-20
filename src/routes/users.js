@@ -8,10 +8,29 @@ router.get('/me', auth, async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.userId },
-      select: { id: true, email: true, name: true, role: true, phone: true, createdAt: true },
+      select: { 
+        id: true, email: true, name: true, role: true, phone: true, photoURL: true, isVerified: true, isActive: true, createdAt: true,
+        school: true, class: true, bio: true, address: true,
+        location: true, expectedSalary: true, about: true, experience: true, qualifications: true, skills: true
+      },
     });
     if (!user) return res.status(404).json({ error: 'not found' });
     res.json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'server error' });
+  }
+});
+
+// Public: get all verified tutors
+router.get('/tutors', async (req, res) => {
+  try {
+    const tutors = await prisma.user.findMany({
+      where: { role: 'Tutor', isVerified: true },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, name: true, email: true, photoURL: true },
+    });
+    res.json(tutors);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'server error' });
@@ -67,14 +86,22 @@ router.patch('/:id', auth, async (req, res) => {
     return res.status(403).json({ error: 'forbidden' });
   }
 
-  const allowed = ['name', 'phone', 'photoURL', 'isActive', 'isVerified'];
+  const allowed = [
+    'name', 'phone', 'photoURL', 'isActive', 'isVerified',
+    'school', 'class', 'bio', 'address',
+    'location', 'expectedSalary', 'about', 'experience', 'qualifications', 'skills'
+  ];
   for (const k of allowed) if (req.body[k] !== undefined) updates[k] = req.body[k];
 
   try {
     const user = await prisma.user.update({
       where: { id },
       data: updates,
-      select: { id: true, email: true, name: true, role: true, phone: true, photoURL: true },
+      select: { 
+        id: true, email: true, name: true, role: true, phone: true, photoURL: true, isVerified: true, isActive: true,
+        school: true, class: true, bio: true, address: true,
+        location: true, expectedSalary: true, about: true, experience: true, qualifications: true, skills: true
+      },
     });
     res.json(user);
   } catch (err) {
